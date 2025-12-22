@@ -1,11 +1,13 @@
     // Wait for the DOM to fully load before executing the script
 document.addEventListener('DOMContentLoaded', () => {
 
-  // Initialize Supabase client
-  const supabase = window.supabase.createClient(
-      'https://cbnwekzbcxbmeevdjgoq.supabase.co',  // Replace with your Supabase URL
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNibndla3piY3hibWVldmRqZ29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI0NDMwNTEsImV4cCI6MjA0ODAxOTA1MX0.R1KoGInR7ZlAiAAWHxaOicNY-0EA-wK07JvEwdz6xdU' // Replace with your Supabase public API key
-  );
+  // Initialize Supabase client via shared helper
+  const supabase = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+
+  if (!supabase) {
+    console.error('Supabase client is not initialized.');
+    return;
+  }
 
   // Update loading progress - only if elements exist
   const updateLoadingProgress = (current, total) => {

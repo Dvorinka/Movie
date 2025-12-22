@@ -1,54 +1,72 @@
-// Initialize Supabase client
-const supabase = window.supabase.createClient(
-    'https://cbnwekzbcxbmeevdjgoq.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNibndla3piY3hibWVldmRqZ29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI0NDMwNTEsImV4cCI6MjA0ODAxOTA1MX0.R1KoGInR7ZlAiAAWHxaOicNY-0EA-wK07JvEwdz6xdU'
-  );
-  
-  // Display user account or login button based on auth state
-  const displayAuthSection = async () => {
-    console.log('Checking user session...');
-    try {
-      const { data: { session }, error } = await supabase.auth.getSession();
-      
-      if (error) {
-        console.error('Error fetching session:', error.message);
-        return;
-      }
-  
-      console.log('Session data:', session);
-  
-      const loginButton = document.getElementById('loginButton');
-      const userAccount = document.getElementById('userAccount');
-  
-      if (session?.user) {
-        console.log('User is logged in. User data:', session.user);
-        loginButton.style.display = 'none';
-        userAccount.style.display = 'block';
-      } else {
-        console.warn('No active user session found.');
-        loginButton.style.display = 'block';
-        userAccount.style.display = 'none';
-      }
-    } catch (err) {
-      console.error('Error in displayAuthSection:', err);
-    }
-  };
-  
-  // Logout functionality
-  const setupLogout = () => {
-    console.log('Setting up logout functionality...');
-    const logoutButton = document.getElementById('logoutButton');
-  
-    if (!logoutButton) {
-      console.error('Logout button not found.');
+// Initialize Supabase client via shared helper
+const supabaseAuthClient = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+
+// Display user account or login button based on auth state
+const displayAuthSection = async () => {
+  console.log('Checking user session...');
+
+  if (!supabaseAuthClient) {
+    console.error('Supabase client is not initialized.');
+    return;
+  }
+
+  try {
+    const { data: { session }, error } = await supabaseAuthClient.auth.getSession();
+
+    if (error) {
+      console.error('Error fetching session:', error.message);
       return;
     }
-  
-    logoutButton.addEventListener('click', async () => {
+
+    console.log('Session data:', session);
+
+    const loginButtons = document.querySelectorAll('#loginButton');
+    const userAccounts = document.querySelectorAll('#userAccount');
+
+    if (session?.user) {
+      console.log('User is logged in. User data:', session.user);
+      loginButtons.forEach((btn) => {
+        if (btn) btn.style.display = 'none';
+      });
+      userAccounts.forEach((acc) => {
+        if (acc) acc.style.display = 'block';
+      });
+    } else {
+      console.warn('No active user session found.');
+      loginButtons.forEach((btn) => {
+        if (btn) btn.style.display = 'block';
+      });
+      userAccounts.forEach((acc) => {
+        if (acc) acc.style.display = 'none';
+      });
+    }
+  } catch (err) {
+    console.error('Error in displayAuthSection:', err);
+  }
+};
+
+// Logout functionality
+const setupLogout = () => {
+  console.log('Setting up logout functionality...');
+  const logoutButtons = document.querySelectorAll('#logoutButton');
+
+  if (!logoutButtons || logoutButtons.length === 0) {
+    console.error('Logout button not found.');
+    return;
+  }
+
+  logoutButtons.forEach((logoutButton) => {
+    logoutButton.addEventListener('click', async (event) => {
+      event.preventDefault();
       console.log('Logout button clicked.');
       try {
-        const { error } = await supabase.auth.signOut();
-  
+        if (!supabaseAuthClient) {
+          console.error('Supabase client is not initialized.');
+          return;
+        }
+
+        const { error } = await supabaseAuthClient.auth.signOut();
+
         if (error) {
           console.error('Logout error:', error.message);
           alert('Logout failed. Please try again.');
@@ -61,12 +79,58 @@ const supabase = window.supabase.createClient(
         console.error('Error during logout:', err);
       }
     });
-  };
-  
-  // Initialize on page load
-  document.addEventListener('DOMContentLoaded', () => {
-    console.log('Document loaded. Initializing authentication logic...');
-    displayAuthSection();
-    setupLogout();
   });
+};
+
+// Dropdown toggle (works on desktop and touch devices)
+const setupUserDropdownToggle = () => {
+  console.log('Setting up user dropdown toggles...');
+  const dropdownButtons = document.querySelectorAll('#userDropdown');
+
+  if (!dropdownButtons || dropdownButtons.length === 0) {
+    return;
+  }
+
+  dropdownButtons.forEach((button) => {
+    const dropdown = button.closest('.dropdown');
+    if (!dropdown) return;
+
+    const menu = dropdown.querySelector('.dropdown-menu');
+    if (!menu) return;
+
+    // Toggle on button click (better for touch devices)
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const isVisible = menu.style.display === 'block';
+      // Close all other menus
+      document.querySelectorAll('.dropdown-menu').forEach((m) => {
+        m.style.display = 'none';
+      });
+      // Toggle current menu
+      menu.style.display = isVisible ? 'none' : 'block';
+    });
+
+    // Prevent closing when clicking inside the menu
+    menu.addEventListener('click', (event) => {
+      event.stopPropagation();
+    });
+  });
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.dropdown-menu').forEach((menu) => {
+      menu.style.display = 'none';
+    });
+  });
+};
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Document loaded. Initializing authentication logic...');
+  displayAuthSection();
+  setupLogout();
+  setupUserDropdownToggle();
+});
   

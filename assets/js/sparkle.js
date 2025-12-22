@@ -1,8 +1,5 @@
-// Initialize Supabase client
-const supabase = window.supabase.createClient(
-    'https://cbnwekzbcxbmeevdjgoq.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNibndla3piY3hibWVldmRqZ29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI0NDMwNTEsImV4cCI6MjA0ODAxOTA1MX0.R1KoGInR7ZlAiAAWHxaOicNY-0EA-wK07JvEwdz6xdU'
-);
+// Initialize Supabase client via shared helper
+const supabase = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
 
 // TMDB API Key
 const apiKey = '054582e9ee66adcbe911e0008aa482a8';

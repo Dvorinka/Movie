@@ -1,11 +1,15 @@
 document.addEventListener('DOMContentLoaded', async () => {
   console.log("Script loaded and DOM is ready.");
 
-  // Initialize Supabase client
-  const supabase = window.supabase.createClient(
-    'https://cbnwekzbcxbmeevdjgoq.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNibndla3piY3hibWVldmRqZ29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI0NDMwNTEsImV4cCI6MjA0ODAxOTA1MX0.R1KoGInR7ZlAiAAWHxaOicNY-0EA-wK07JvEwdz6xdU'
-  );
+  // Initialize Supabase client (namespaced variable, shared helper instance)
+  const supabaseListClient = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+
+  if (!supabaseListClient) {
+    console.error('Supabase client is not initialized.');
+    const listContainer = document.getElementById('listContainer');
+    if (listContainer) listContainer.innerText = 'Error: Supabase is not available.';
+    return;
+  }
 
   // Extract share_link from the URL query parameters
   const params = new URLSearchParams(window.location.search);
@@ -26,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   console.log('Attempting to fetch data from Supabase...');
 
   // Fetch data from Supabase
-  const { data, error } = await supabase
+  const { data, error } = await supabaseListClient
     .from('user_lists')
     .select('*')
     .eq('share_link', `"${shareLink}"`) // Ensure the value is passed as a string.

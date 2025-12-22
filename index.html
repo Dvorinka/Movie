@@ -54,6 +54,7 @@
   
   <!-- JavaScript -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabaseClient.js"></script>
   <script src="assets/js/mobile-search.js" defer></script>
   <script src="assets/js/language.js" defer></script>
   <script src="./assets/js/api.js" defer></script>
@@ -85,16 +86,21 @@
   </script>
   <script>
 
+    // Supabase client via shared helper
+    const supabaseIndexClient = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+
     // Function to fetch watched movies for the current user
     const fetchWatchedMedia = async (mediaType) => {
         try {
-            const { data: { session }, error } = await supabase.auth.getSession();
+            if (!supabaseIndexClient) return [];
+
+            const { data: { session }, error } = await supabaseIndexClient.auth.getSession();
             if (error || !session) return [];
 
             const tableName = mediaType === 'movie' ? 'watched_movies' : 'watched_tv';
             const idField = mediaType === 'movie' ? 'movie_id' : 'tv_id';
 
-            const { data: watchedItems, error: fetchError } = await supabase
+            const { data: watchedItems, error: fetchError } = await supabaseIndexClient
                 .from(tableName)
                 .select(idField)
                 .eq('user_id', session.user.id);
@@ -114,13 +120,15 @@
     // Function to fetch watch later items for the current user
     const fetchWatchLaterMedia = async (mediaType) => {
         try {
-            const { data: { session }, error } = await supabase.auth.getSession();
+            if (!supabaseIndexClient) return [];
+
+            const { data: { session }, error } = await supabaseIndexClient.auth.getSession();
             if (error || !session) return [];
 
             const tableName = mediaType === 'movie' ? 'watch_later_movies' : 'watch_later_tv';
             const idField = mediaType === 'movie' ? 'movie_id' : 'tv_id';
 
-            const { data: watchLaterItems, error: fetchError } = await supabase
+            const { data: watchLaterItems, error: fetchError } = await supabaseIndexClient
                 .from(tableName)
                 .select(idField)
                 .eq('user_id', session.user.id);
@@ -315,20 +323,6 @@
         <img src="./assets/images/heading_purple.png" class="sparkscreen" alt="SparkScreen Logo" width="200" height="40" itemprop="logo">
       </a>
       <div class="header-actions">
-        <div class="search-btn-container">
-          <button class="search-btn" onclick="toggleSearchInput()">
-            <ion-icon name="search-outline"></ion-icon>
-          </button>
-        </div>
-        <div class="lang-wrapper">
-          <label for="language">
-            <ion-icon name="globe-outline" role="img" class="md hydrated" aria-label="globe outline"></ion-icon>
-          </label>
-          <select name="language" id="language">
-            <option value="en">EN</option>
-            <option value="cs">CS</option>
-          </select>
-        </div>
         <div id="auth-section" class="auth-container">
           <a href="login.html" id="loginButton" class="btn btn-secondary" style="display: none;">Sign in</a>
           <div id="userAccount" class="dropdown" style="display: none;">
@@ -361,6 +355,20 @@
         <ul class="navbar-list">
           <li>
             <a href="./index.html" class="navbar-link">Home</a>
+          </li>
+          <li>
+            <a href="#" class="navbar-link" onclick="toggleSearchInput(); return false;">Search <ion-icon name="search-outline"></ion-icon></a>
+          </li>
+          <li>
+            <div class="lang-wrapper">
+              <label for="language">
+                <ion-icon name="globe-outline" role="img" class="md hydrated" aria-label="globe outline"></ion-icon>
+              </label>
+              <select name="language" id="language">
+                <option value="en">EN</option>
+                <option value="cs">CS</option>
+              </select>
+            </div>
           </li>
           <li>
             <a href="./discover.html" class="navbar-link">Discover</a>
@@ -396,22 +404,6 @@
           <li>
             <a href="./about.html" class="navbar-link">About</a>
           </li>
-          <div id="auth-section" class="auth-container">
-            <a href="login.html" id="loginButton" class="btn btn-secondary" style="display: none;">Sign in</a>
-            <div id="userAccount" class="dropdown" style="display: none;">
-              <button class="btn dropdown-toggle" id="userDropdown">
-                <ion-icon name="person-circle-outline"></ion-icon>
-              </button>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="/profile.html">Profile <ion-icon name="person-outline"></ion-icon></a></li>
-                <li><a class="dropdown-item" href="/watched.html">Watched <ion-icon name="eye-outline"></ion-icon></a></li>
-                <li><a class="dropdown-item" href="/watch-later.html">Watch later <ion-icon name="time-outline"></ion-icon></a></li>
-                <li><a class="dropdown-item" href="/lists.html">Lists <ion-icon name="list-outline"></ion-icon></a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" id="logoutButton" href="#">Logout <ion-icon name="log-out-outline"></ion-icon></a></li>
-              </ul>
-            </div>
-          </div>
         </ul>
         <ul class="navbar-social-list">
           <li>

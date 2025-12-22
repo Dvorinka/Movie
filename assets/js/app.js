@@ -1,8 +1,9 @@
-// Initialize Supabase client
-const supabase = window.supabase.createClient(
-  'https://cbnwekzbcxbmeevdjgoq.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNibndla3piY3hibWVldmRqZ29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI0NDMwNTEsImV4cCI6MjA0ODAxOTA1MX0.R1KoGInR7ZlAiAAWHxaOicNY-0EA-wK07JvEwdz6xdU'
-);
+// Initialize Supabase client via shared helper
+const supabaseClient = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+
+if (!supabaseClient) {
+  console.error('Supabase client is not initialized.');
+}
 
 // Login with email or username and password
 async function loginWithEmailOrUsername() {
@@ -14,7 +15,13 @@ async function loginWithEmailOrUsername() {
     return;
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  if (!supabaseClient || !supabaseClient.auth) {
+    console.error('Supabase client is not initialized.');
+    alert('Error: Supabase is not available. Please try again later.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
     email: emailOrUsername.includes('@') ? emailOrUsername : null,
     password: password,
   });
@@ -32,7 +39,13 @@ async function loginWithEmailOrUsername() {
 
 // Login with an OAuth provider
 async function loginWithProvider(provider) {
-  const { data, error } = await supabase.auth.signInWithOAuth({
+  if (!supabaseClient || !supabaseClient.auth) {
+    console.error('Supabase client is not initialized.');
+    alert('Error: Supabase is not available. Please try again later.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signInWithOAuth({
     provider,
     options: {
       redirectTo: window.location.origin + '/auth/callback', // Ensure this matches your redirect URL
@@ -48,7 +61,12 @@ async function loginWithProvider(provider) {
 
 // Function to handle redirect after login (for OAuth)
 const handleRedirectAfterLogin = async () => {
-  const { data, error } = await supabase.auth.getSessionFromUrl({ storeSession: true });
+  if (!supabaseClient || !supabaseClient.auth) {
+    console.error('Supabase client is not initialized.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.getSessionFromUrl({ storeSession: true });
 
   if (error) {
     console.error('Error handling redirect:', error.message);
@@ -60,7 +78,7 @@ const handleRedirectAfterLogin = async () => {
     console.log('OAuth Login Successful:', data.session.user);
 
     // Fetch user profile after login
-    const { data: profileData, error: profileError } = await supabase
+    const { data: profileData, error: profileError } = await supabaseClient
       .from('user_profiles')
       .select('*')
       .eq('user_id', data.session.user.id)
@@ -90,8 +108,14 @@ async function registerWithEmail() {
     return;
   }
 
+  if (!supabaseClient || !supabaseClient.auth) {
+    console.error('Supabase client is not initialized.');
+    alert('Error: Supabase is not available. Please try again later.');
+    return;
+  }
 
-  const { data, error } = await supabase.auth.signUp({
+
+  const { data, error } = await supabaseClient.auth.signUp({
     email,
     password,
   });
@@ -103,7 +127,7 @@ async function registerWithEmail() {
     console.log('User registered:', data.user);
 
     // Insert into user_profiles table, using the logged-in user's ID
-    const { error: profileError } = await supabase
+    const { error: profileError } = await supabaseClient
       .from('user_profiles')
       .insert({
         user_id: data.user.id, // Make sure user_id is the logged-in user's ID
@@ -124,14 +148,19 @@ async function registerWithEmail() {
 
 
 // Listen for auth state changes
-supabase.auth.onAuthStateChange((event, session) => {
-  if (session) {
-  } else {
-  }
-});
+if (supabaseClient && supabaseClient.auth) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (session) {
+    } else {
+    }
+  });
+}
 
 // Event listeners for login and register buttons
 document.addEventListener('DOMContentLoaded', () => {
+  if (!supabaseClient || !supabaseClient.auth) {
+    return;
+  }
   document.getElementById('loginButton').addEventListener('click', loginWithEmailOrUsername);
 
   // document.getElementById('githubLoginBtn').addEventListener('click', () => loginWithProvider('github'));

@@ -3,11 +3,8 @@ document.addEventListener( 'DOMContentLoaded', () =>
     {
         const sparkApiUrl = "https://goapi.tdvorak.dev"; //Přednačtení externí GOlang API na serveru hostovaném na Railway.
     
-        // Initialize Supabase client
-        const supabase = window.supabase.createClient(
-            'https://cbnwekzbcxbmeevdjgoq.supabase.co', // Replace with your Supabase URL
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNibndla3piY3hibWVldmRqZ29xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzI0NDMwNTEsImV4cCI6MjA0ODAxOTA1MX0.R1KoGInR7ZlAiAAWHxaOicNY-0EA-wK07JvEwdz6xdU' // Replace with your Supabase public API key
-        );
+        // Initialize Supabase client via shared helper
+        const supabase = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
     
     
         const getMovieIdFromUrl = () =>
@@ -31,6 +28,11 @@ document.addEventListener( 'DOMContentLoaded', () =>
     
         const fetchFromSupabase = async ( movieId ) =>
         {
+            if ( !supabase )
+            {
+                console.error( '[ERROR] Supabase client is not initialized.' );
+                return null;
+            }
             const bucket = getBucketName();
             console.log( `[INFO] Attempting to fetch movie data from Supabase bucket: ${bucket} with movie id: ${movieId}` );
             try
