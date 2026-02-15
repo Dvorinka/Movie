@@ -7,10 +7,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SparkScreen - Discover Movies & TV Shows | Latest Reviews & Ratings</title>
   
+  <!-- Additional SEO Meta Tags -->
+  <meta name="robots" content="index, follow">
+  <meta name="googlebot" content="index, follow">
+  <meta name="language" content="en">
+  <meta name="revisit-after" content="1 days">
+  <meta name="distribution" content="global">
+  <meta name="rating" content="general">
+  
   <!-- Primary Meta Tags -->
   <meta name="title" content="SparkScreen - Discover Movies & TV Shows | Latest Reviews & Ratings">
-  <meta name="description" content="Discover the latest movies and TV shows with SparkScreen. Read reviews, watch trailers, and find your next favorite show or film.">
-  <meta name="keywords" content="movies, TV shows, streaming, reviews, ratings, watch online, new releases, trending, what to watch, movie database, TV series">
+  <meta name="description" content="Discover the latest movies and TV shows with SparkScreen. Stream HD content, read reviews, watch trailers, and get personalized recommendations. Your ultimate entertainment destination.">
+  <meta name="keywords" content="movies, TV shows, streaming, reviews, ratings, watch online, new releases, trending, what to watch, movie database, TV series, HD streaming, 4K movies, binge watch, entertainment">
   <meta name="author" content="SparkScreen">
   <link rel="canonical" href="https://sparkscreen.xyz/" />
   
@@ -47,8 +55,27 @@
   <link rel="preload" href="./assets/css/style.css" as="style">
   <link rel="preload" href="./assets/css/search.css" as="style">
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="./assets/images/heading_purple.png" as="image">
+  <link rel="preload" href="./assets/images/hero-bg.png" as="image">
   
-  <!-- CSS -->
+  <!-- DNS Prefetch for External Resources -->
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+  <link rel="dns-prefetch" href="//api.themoviedb.org">
+  <link rel="dns-prefetch" href="//image.tmdb.org">
+  
+  <!-- Modern Web App Features -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SparkScreen">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-TileColor" content="#00b7ff">
+  <meta name="msapplication-config" content="/browserconfig.xml">
+  
+  <!-- Security Headers -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <link rel="stylesheet" href="./assets/css/style.css">
   <link rel="stylesheet" href="./assets/css/search.css">
   
@@ -56,6 +83,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/supabaseClient.js"></script>
   <script src="assets/js/mobile-search.js" defer></script>
+  <script src="assets/js/search.js" defer></script>
   <script src="assets/js/language.js" defer></script>
   <script src="./assets/js/api.js" defer></script>
   <script src="./assets/js/handling.js" defer></script>
@@ -323,6 +351,11 @@
         <img src="./assets/images/heading_purple.png" class="sparkscreen" alt="SparkScreen Logo" width="200" height="40" itemprop="logo">
       </a>
       <div class="header-actions">
+        <div class="search-btn-container">
+          <button class="search-btn" onclick="toggleSearchInput()">
+            <ion-icon name="search-outline"></ion-icon>
+          </button>
+        </div>
         <div id="auth-section" class="auth-container">
           <a href="login.html" id="loginButton" class="btn btn-secondary" style="display: none;">Sign in</a>
           <div id="userAccount" class="dropdown" style="display: none;">
@@ -340,6 +373,27 @@
           </div>
         </div>       
       </div>
+      <nav class="desktop-nav">
+        <ul class="desktop-nav-list">
+          <li><a href="./index.html" class="desktop-nav-link">Home</a></li>
+          <li>
+            <a href="./discover.html" class="desktop-nav-link">Discover</a>
+            <ul>
+              <li><a href="./top-100.html">Top 100</a></li>
+              <li><a href="./release-calendar.html">Release Calendar</a></li>
+              <li><a href="./best-movies-2024.html">Best Movies of 2024</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="./suggestions.html" class="desktop-nav-link">Suggestions</a>
+            <ul>
+              <li><a href="./date-night.html">Date Night</a></li>
+            </ul>
+          </li>
+          <li><a href="./ai-finder.html" class="desktop-nav-link">Find Lost Movies</a></li>
+          <li><a href="./about.html" class="desktop-nav-link">About</a></li>
+        </ul>
+      </nav>
       <button class="menu-open-btn" data-menu-open-btn>
         <ion-icon name="reorder-two"></ion-icon>
       </button>

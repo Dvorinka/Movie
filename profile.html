@@ -2,12 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Profile - SparkScreen</title>
+  <title>My Profile - SparkScreen | Entertainment Hub</title>
+  <meta name="description" content="Manage your SparkScreen profile. Update preferences, track statistics, and customize your entertainment experience.">
+  <meta name="keywords" content="user profile, account settings, entertainment preferences, watch history, movie statistics, TV show stats, personalized recommendations">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="My Profile - SparkScreen">
+  <meta property="og:description" content="Manage your SparkScreen profile and preferences">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SparkScreen Profile">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-TileColor" content="#00b7ff">
+  <meta name="msapplication-config" content="/browserconfig.xml">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/profile.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/supabaseClient.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/script.js"></script>
+  <script src="assets/js/search.js"></script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@latest/dist/ionicons/ionicons.esm.js"></script>
   <script nomodule src="https://cdn.jsdelivr.net/npm/ionicons@latest/dist/ionicons/ionicons.js"></script>
 </head>
@@ -24,7 +44,13 @@
           <li><a href="#" class="navbar-link">TV Shows</a></li>
         </ul>
       </nav>
-      <div class="profile-menu">
+      <div class="header-actions">
+        <div class="search-btn-container">
+          <button class="search-btn" onclick="toggleSearchInput()">
+            <ion-icon name="search-outline"></ion-icon>
+          </button>
+        </div>
+        <div class="profile-menu">
         <button class="profile-btn" id="profileMenuBtn">
           <img id="profilePicture" src="https://api.dicebear.com/7.x/identicon/svg?seed=default" alt="Profile" width="40" height="40">
         </button>
@@ -36,6 +62,13 @@
       </div>
     </div>
   </header>
+
+  <div class="search-el">
+    <div class="input-main-div">
+    <input name="query" type="text" tabindex="1" autocorrect="off" autofill="off" autocomplete="off" spellcheck="false" id="search-input" placeholder="Search for a movie, tv show, person..." class="input-main">
+    </div>
+    <div id="default-results" class="results-container"></div>
+  </div>
 
   <main class="profile-container">
     <div class="container">

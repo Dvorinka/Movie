@@ -4,13 +4,26 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SparkScreen</title>
-  <meta name="keywords" content="Movies, TV Shows, Streaming, Reviews, Actors, Actresses, Photos, User Ratings, Synopsis, Trailers, Teasers, Credits, Cast">
+  <title>Watch Later - SparkScreen | Your Movie & TV Show Watchlist</title>
+  <meta name="description" content="Manage your watch later list on SparkScreen. Save movies and TV shows to watch later, track your viewing progress, and never forget what to watch next.">
+  <meta name="keywords" content="watch later, movie watchlist, TV show queue, save for later, binge watch list, entertainment queue, watchlist manager">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Watch Later - SparkScreen">
+  <meta property="og:description" content="Manage your watch later list on SparkScreen">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SparkScreen Watch Later">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-TileColor" content="#00b7ff">
+  <meta name="msapplication-config" content="/browserconfig.xml">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="msapplication-TileImage" content="favicon.png">
-  <script data-goatcounter="https://tdvorak.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
   <link rel="apple-touch-icon" sizes="180x180" href="favicon_180.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
@@ -178,19 +191,15 @@
       <p id="total-runtime">Total Runtime: Loading...</p>
     </div>
     <div id="movies-container" class="movies-list">
-      <div class="loader">
-        <div class="loader-spinner"></div>
-        <div id="loading-progress">Loading movies...</div>
-        <div id="loading-count">0/0 movies loaded</div>
-      </div>
+      <!-- Content will be populated by JavaScript -->
     </div>
   </div>
 
   <script src="assets/js/api.js"></script>
-  <script src="assets/js/handling.js"></script>
   <script src="assets/js/language.js"></script>
   <script src="assets/js/search.js"></script>
   <script src="assets/js/script.js"></script>
+  <script src="assets/js/user-acc.js"></script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@latest/dist/ionicons/ionicons.esm.js"></script>
   <footer class="footer">
     <div class="footer-bottom">
@@ -349,8 +358,9 @@
     </div>
   </footer>
   <script>
-    const moviesContainer = document.getElementById('movies-container');
-    let allItems = [];
+    document.addEventListener('DOMContentLoaded', function() {
+      const moviesContainer = document.getElementById('movies-container');
+      let allItems = [];
 
     const calculateRuntime = (items, genreFilter, formatFilter) => {
       let totalRuntime = 0;
@@ -511,17 +521,33 @@
 
     const fetchWatchLaterItems = async () => {
       try {
+        const supabase = getSupabaseClient();
+        if (!supabase) {
+          moviesContainer.innerHTML = '<p class="error">Unable to connect to database. Please refresh the page.</p>';
+          return;
+        }
+        
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
           moviesContainer.innerHTML = '<p class="error">Please login to view your watch later list</p>';
+          // Hide filters and stats when not logged in
+          document.querySelector('.filters').style.display = 'none';
+          document.querySelector('.runtime-stats').style.display = 'none';
           return;
         }
 
         // Fetch both movies and tv shows
-        const [movieRes, tvRes] = await Promise.all([
-          supabase.from('watch_later_movies').select('movie_id, movie_title, added_at').eq('user_id', session.user.id),
-          supabase.from('watch_later_tv').select('tv_id, tv_title, added_at').eq('user_id', session.user.id)
-        ]);
+        let movieRes, tvRes;
+        try {
+          [movieRes, tvRes] = await Promise.all([
+            supabase.from('watch_later_movies').select('movie_id, movie_title, added_at').eq('user_id', session.user.id),
+            supabase.from('watch_later_tv').select('tv_id, tv_title, added_at').eq('user_id', session.user.id)
+          ]);
+        } catch (dbError) {
+          console.error('Database access error:', dbError);
+          moviesContainer.innerHTML = '<p class="error">Unable to access database. This might be due to browser privacy settings. Please try disabling tracking protection or using a different browser.</p>';
+          return;
+        }
 
         if (movieRes.error) throw movieRes.error;
         if (tvRes.error) throw tvRes.error;
@@ -531,9 +557,21 @@
         const totalCount = movies.length + tvshows.length;
 
         if (totalCount > 0) {
+          // Show filters and stats when logged in with items
+          document.querySelector('.filters').style.display = 'block';
+          document.querySelector('.runtime-stats').style.display = 'block';
+          
+          // Add loading UI
+          moviesContainer.innerHTML = `
+            <div class="loader">
+              <div class="loader-spinner"></div>
+              <div id="loading-progress">Loading your watch later items...</div>
+              <div id="loading-count">0/${totalCount} items loaded</div>
+            </div>
+          `;
+          
           const loadingProgress = document.getElementById('loading-progress');
           const loadingCount = document.getElementById('loading-count');
-          moviesContainer.innerHTML = '';
           // Sort by added_at ascending
           const all = [
             ...movies.map(m => ({...m, format: 'movie'})),
@@ -578,6 +616,9 @@
           attachFiltering();
         } else {
           moviesContainer.innerHTML = '<p>No movies or TV shows found in your watch later list.</p>';
+          // Show filters and stats even when empty (user is logged in)
+          document.querySelector('.filters').style.display = 'block';
+          document.querySelector('.runtime-stats').style.display = 'block';
         }
       } catch (error) {
         moviesContainer.innerHTML = `<p class="error">Error loading items: ${error.message}</p>`;
@@ -630,6 +671,7 @@
     };
 
     fetchWatchLaterItems();
+    });
   </script>
 </body>
 </html>

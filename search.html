@@ -4,8 +4,11 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SparkScreen</title>
-  <meta name="keywords" content="Movies, TV Shows, Streaming, Reviews, Actors, Actresses, Photos, User Ratings, Synopsis, Trailers, Teasers, Credits, Cast">
+  <title>Search Movies & TV Shows - SparkScreen | Entertainment Search</title>
+  <meta name="description" content="Search thousands of movies and TV shows on SparkScreen. Find exactly what to watch with our advanced search filters. Discover new releases and classic films.">
+  <meta name="keywords" content="search movies, find TV shows, movie search engine, entertainment search, film database, TV series search, actor search, director search">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="msapplication-TileImage" content="favicon.png">
@@ -177,7 +180,11 @@
         font-size: 0.9rem;
         line-height: 1.5;
         display: -webkit-box;
+        display: -moz-box;
+        display: box;
         -webkit-line-clamp: 3;
+        -moz-line-clamp: 3;
+        line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
         margin-top: auto;
@@ -299,7 +306,14 @@
 
         .result-description {
             font-size: 0.8rem;
+            display: -webkit-box;
+            display: -moz-box;
+            display: box;
             -webkit-line-clamp: 2;
+            -moz-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .people-grid {

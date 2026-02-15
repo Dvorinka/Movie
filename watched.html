@@ -4,13 +4,26 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SparkScreen</title>
-  <meta name="keywords" content="Movies, TV Shows, Streaming, Reviews, Actors, Actresses, Photos, User Ratings, Synopsis, Trailers, Teasers, Credits, Cast">
+  <title>Watched - SparkScreen | Your Viewing History</title>
+  <meta name="description" content="Track your viewing history on SparkScreen. Keep a record of movies and TV shows you've watched, rate content, and get personalized recommendations based on your viewing habits.">
+  <meta name="keywords" content="watched movies, viewing history, movie tracker, TV show tracker, watch history, entertainment history, rated movies, watched series, binge watch tracker">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Watched - SparkScreen">
+  <meta property="og:description" content="Track your viewing history on SparkScreen">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SparkScreen Watched">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-TileColor" content="#00b7ff">
+  <meta name="msapplication-config" content="/browserconfig.xml">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="msapplication-TileImage" content="favicon.png">
-  <script data-goatcounter="https://tdvorak.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
   <link rel="apple-touch-icon" sizes="180x180" href="favicon_180.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
@@ -527,6 +540,12 @@
 
     const fetchWatchedItems = async () => {
       try {
+        const supabase = getSupabaseClient();
+        if (!supabase) {
+          moviesContainer.innerHTML = '<p class="error">Unable to connect to database. Please refresh the page.</p>';
+          return;
+        }
+        
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
           moviesContainer.innerHTML = '<p class="error">Please login to view your watched items</p>';
@@ -534,10 +553,17 @@
         }
 
         // Fetch both movies and tv shows
-        const [movieRes, tvRes] = await Promise.all([
-          supabase.from('watched_movies').select('movie_id, movie_title, watched_at').eq('user_id', session.user.id),
-          supabase.from('watched_tv').select('tv_id, tv_title, created_at').eq('user_id', session.user.id)
-        ]);
+        let movieRes, tvRes;
+        try {
+          [movieRes, tvRes] = await Promise.all([
+            supabase.from('watched_movies').select('movie_id, movie_title, watched_at').eq('user_id', session.user.id),
+            supabase.from('watched_tv').select('tv_id, tv_title, created_at').eq('user_id', session.user.id)
+          ]);
+        } catch (dbError) {
+          console.error('Database access error:', dbError);
+          moviesContainer.innerHTML = '<p class="error">Unable to access database. This might be due to browser privacy settings. Please try disabling tracking protection or using a different browser.</p>';
+          return;
+        }
 
         if (movieRes.error) throw movieRes.error;
         if (tvRes.error) throw tvRes.error;

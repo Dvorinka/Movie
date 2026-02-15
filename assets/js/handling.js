@@ -276,6 +276,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${hours}h ${mins}m`;
   };
 
-  // Load upcoming movies by default
-  fetchUpcoming(upcomingMoviesUrl);
+  // Load upcoming movies only on pages that have the upcoming-movies class
+  const upcomingMoviesSection = document.querySelector('.upcoming-movies');
+  if (upcomingMoviesSection) {
+    fetchUpcoming(upcomingMoviesUrl);
+  }
 });
